@@ -57,7 +57,7 @@ const [featured, ...rest] = packages;
         <article class="pkg">
           <h2>{p.short}</h2>
           <a class="pkg__image" href={p.url} tabindex="-1" aria-hidden="true">
-            {cover(p.key) && <Image src={cover(p.key)} alt="" widths={[480, 720, 960]} sizes="(min-width: 1100px) 380px, (min-width: 700px) 45vw, 100vw" />}
+            {cover(p.key) && <Image src={cover(p.key)} alt="" widths={[480, 720, 960]} sizes="(min-width: 1260px) 560px, (min-width: 640px) 45vw, 100vw" />}
           </a>
           {coverCredit(p) && <p class="credit">Figure: {coverCredit(p)}</p>}
           <p>{p.subtitle}</p>
@@ -122,8 +122,8 @@ const [featured, ...rest] = packages;
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 72px 40px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 72px 56px;
     padding-top: 64px;
     padding-bottom: 120px;
   }
@@ -134,7 +134,7 @@ const [featured, ...rest] = packages;
   }
 
   .pkg__image {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
     padding: 16px;
     margin-bottom: 18px;
   }
@@ -148,10 +148,6 @@ const [featured, ...rest] = packages;
   @media (max-width: 1000px) {
     .featured {
       grid-template-columns: 1fr;
-    }
-
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

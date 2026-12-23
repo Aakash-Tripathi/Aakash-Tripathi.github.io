@@ -20,7 +20,7 @@ const img = cover(p.key);
   <p class="post-card__date">{formatDate(p.published)} · {p.short}</p>
   <h3><a href={p.url}>{p.title}</a></h3>
   {excerpt && <p class="post-card__excerpt">{p.subtitle}</p>}
-  <a class="post-card__more" href={p.url} aria-label={`Read more: ${p.title}`}>Read More</a>
+  <a class="post-card__more" href={p.url}>Read the post<span class="sr-only">: {p.title}</span></a>
 </article>
 
 <style>

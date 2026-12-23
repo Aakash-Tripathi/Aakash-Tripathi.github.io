@@ -30,51 +30,47 @@ const schema = {
 };
 
 const columns = [
+  [{ id: 'manuscripts', title: 'Manuscripts', items: manuscripts }],
   [
-    { title: 'Manuscripts', items: manuscripts },
-    { title: 'Talks & Presentations', items: talks },
-  ],
-  [
-    { title: 'Preprints & Dissertation', items: preprints },
-    { title: 'Conference Abstracts', items: abstracts },
+    { id: 'preprints', title: 'Preprints & Dissertation', items: preprints },
+    { id: 'abstracts', title: 'Conference Abstracts', items: abstracts },
   ],
 ];
 ---
 
 <Layout
   title="Research | Aakash Tripathi"
-  description="Manuscripts, preprints, conference abstracts, and talks by Aakash Tripathi on multimodal AI, foundation models, clinical LLMs, and survival analysis in oncology."
+  description="Manuscripts, preprints, and conference abstracts by Aakash Tripathi on multimodal AI, foundation models, clinical LLMs, and survival analysis in oncology."
 >
   <StructuredData data={schema} />
   <PageIntro title="The work I keep coming back to">
     <p>{profile.summary}</p>
     <p>
-      {total} publications, {abstracts.length} conference abstracts, and {talks.length} talks and presentations. Authorship order follows each publication, with co-first and
+      {total} publications, {abstracts.length} conference abstracts, and {talks.length} <a href="/talks/">talks and presentations</a>. Authorship order follows each publication, with co-first and
       corresponding authorship noted where the publication record establishes it. Also on{' '}
       <a href={links.scholar} target="_blank" rel="noopener noreferrer">Google Scholar</a> and{' '}
       <a href={links.orcid} target="_blank" rel="noopener noreferrer">ORCID</a>.
     </p>
   </PageIntro>
 
-  {
-    columns.map((pair, i) => (
-      <>
-        {i > 0 && <hr class="rule" />}
-        <section class="container lists">
-          {pair.map((col) => (
-            <div>
-              <h2>{col.title}</h2>
+  <div class="container lists">
+    {
+      columns.map((groups) => (
+        <div>
+          {groups.map((g) => (
+            <section id={g.id}>
+              <h2>{g.title}</h2>
               <ol class="work-list">
-                {col.items.map((item) => (
+                {g.items.map((item) => (
                   <WorkItem item={item} />
                 ))}
               </ol>
-            </div>
+            </section>
           ))}
-        </section>
-      </>
-    ))
-  }
+        </div>
+      ))
+    }
+  </div>
 </Layout>
 
 <style>
@@ -91,6 +87,10 @@ const columns = [
     font-weight: 400;
     color: var(--muted-color);
     margin-bottom: 18px;
+  }
+
+  section + section {
+    padding-top: 32px;
   }
 
   .work-list {

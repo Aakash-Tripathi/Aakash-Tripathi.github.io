@@ -13,7 +13,7 @@ export const profile = {
   email: 'Aakash.Tripathi@moffitt.org',
   personalEmail: 'Aakash.Tripathi0304@gmail.com',
   phone: '(404) 234-8483',
-  photo: '/assets/profile-photo.jpg',
+  citations: 1033, // Google Scholar, December 23, 2026
 };
 
 export const links = {
@@ -575,10 +575,10 @@ export const gallery = [
 export const news = [
   { date: '2026-09-27', text: 'Started as Generative and Multimodal AI Research Scientist, Precision Oncology, at Moffitt Cancer Center.' },
   { date: '2026-07', text: 'HetMoE and ShiftSmooth for transcription factor binding site prediction published in Mathematics.', href: '/blog/research/hetmoe/' },
-  { date: '2026-06-12', text: 'Speaker and co-presenter, Learning Lab LL4022 at the SIIM Annual Meeting in Pittsburgh: running local LLMs behind institutional firewalls.' },
-  { date: '2026-04-17', text: 'Two abstracts at the AACR Annual Meeting 2026 in San Diego: real-world multimodal AI and multi-agent extraction of social determinants of health.' },
+  { date: '2026-06-12', text: 'Speaker and co-presenter, Learning Lab LL4022 at the SIIM Annual Meeting in Pittsburgh: running local LLMs behind institutional firewalls.', href: '/talks/#teaching' },
+  { date: '2026-04-17', text: 'Two abstracts at the AACR Annual Meeting 2026 in San Diego: real-world multimodal AI and multi-agent extraction of social determinants of health.', href: '/research/#abstracts' },
   { date: '2026-04-08', text: 'The Pathologist covered our pathology report extraction study.', href: 'https://www.thepathologist.com/issues/2026/articles/april/ai-tackles-pathology-report-complexity/' },
-  { date: '2026-03-21', text: 'USCAP 2026 abstract on a multi-agent system for neuro-oncology biomarker extraction (San Antonio).' },
+  { date: '2026-03-21', text: 'USCAP 2026 abstract on a multi-agent system for neuro-oncology biomarker extraction (San Antonio).', href: 'https://doi.org/10.1016/j.labinv.2025.104806' },
   { date: '2025-12-16', text: 'Consensus-based LLM extraction from surgical pathology reports published online in Laboratory Investigation.', href: '/blog/research/clever/' },
   { date: '2025-10-30', text: 'Presented CLEVER multi-agent clinical variable extraction at the Dr. Robert Gillies Machine Learning Workshop in Cancer.' },
   { date: '2025-09', text: 'Joined the Department of Machine Learning at Moffitt Cancer Center as Machine Learning Engineer I.' },

@@ -16,8 +16,8 @@ npm run build    # static site in dist/
 
 | URL | Source | Content |
 | --- | --- | --- |
-| `/` | `src/pages/index.astro` | Hero, image carousel, news, latest posts |
-| `/research/` | `src/pages/research.astro` | Manuscripts, talks, preprints, abstracts |
+| `/` | `src/pages/index.astro` | Hero, research projects, image carousel, news, latest non-research posts |
+| `/research/` | `src/pages/research.astro` | Manuscripts, preprints, abstracts |
 | `/software/` | `src/pages/software.astro` | Packages, weights and datasets (built from blog post `links`) |
 | `/talks/` | `src/pages/talks.astro` | Talks, posters and workshops |
 | `/blog/` | `src/pages/blog/index.astro` | Featured posts, then HomeLab and Research columns |
@@ -37,4 +37,5 @@ npm run build    # static site in dist/
   and home carousel.
 - **New post:** copy a file in `src/pages/blog/`, keep the frontmatter keys, add figures under
   `src/assets/blog/<category>/<slug>/` (with a `cover` image), and credit every reused figure in its caption.
-- The Google Scholar citation count is fetched at build time; the weekly scheduled deploy keeps it fresh.
+- The Google Scholar citation count is fetched at build time, but Scholar blocks GitHub's build machines, so the live
+  site uses `profile.citations` in `src/data/cv.js`. Update it now and then; the page rounds it down to the nearest hundred.

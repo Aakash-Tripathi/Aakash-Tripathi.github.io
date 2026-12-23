@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import StructuredData from '../components/StructuredData.astro';
 import Carousel from '../components/Carousel.astro';
@@ -6,10 +7,14 @@ import BlogCard from '../components/BlogCard.astro';
 import { profile, links, news, education, awards, talks, teaching, gallery } from '../data/cv.js';
 import { getProjects, formatDate, coverCredit } from '../lib/projects.js';
 import { asset, cover } from '../lib/images.js';
+import photo from '../assets/profile-photo.jpg';
 import { fetchCitationCount } from '../utils/googleScholar.js';
 
 const posts = await getProjects();
-const citations = await fetchCitationCount();
+const research = posts.filter((p) => p.category === 'research');
+const otherPosts = posts.filter((p) => p.category !== 'research');
+// Google Scholar blocks GitHub's build machines, so fall back to the last known count, rounded down to stay true.
+const citations = Math.floor(((await fetchCitationCount()) ?? profile.citations) / 100) * 100;
 
 // Carousel: talk and poster images first, then the lead figure of each blog post.
 const talkSlides = [...talks, ...teaching]
@@ -22,6 +27,8 @@ const talkSlides = [...talks, ...teaching]
     fit: t.image.endsWith('.jpg') ? ('cover' as const) : ('contain' as const),
   }))
   .concat(gallery.filter((g) => asset(g.image)).map((g) => ({ ...g, image: asset(g.image), fit: 'contain' as const })));
+// The Stanford thumbnail is only 640 px wide, too soft to open the carousel.
+talkSlides.push(talkSlides.shift()!);
 const postSlides = posts
   .filter((p) => cover(p.key))
   .map((p) => ({
@@ -75,8 +82,40 @@ const schema = {
   <StructuredData data={schema} />
 
   <section class="container hero">
-    <h1>Hello! I am Aakash Tripathi, an AI research scientist working in precision oncology.</h1>
-    <img class="hero__photo" src={profile.photo} alt={`Portrait of ${profile.name}`} width="800" height="800" />
+    <div>
+      <h1>Hello! I am Aakash&nbsp;Tripathi, an AI research scientist working in precision oncology.</h1>
+      <p class="hero__lead">
+        I build models that combine clinical text, pathology, radiology, and omics to predict patient survival, and LLM
+        systems that turn medical records into structured data. I work at{' '}
+        <a href={profile.organizationUrl} target="_blank" rel="noopener noreferrer">Moffitt Cancer Center</a> in Tampa, Florida.
+      </p>
+      <p class="hero__actions">
+        <a class="button" href="/research/">See my research</a>
+        <a class="button button--ghost" href="/contact/">Get in touch</a>
+      </p>
+    </div>
+    <Image class="hero__photo" src={photo} alt={`Portrait of ${profile.name}`} widths={[400, 640, 800]} sizes="(min-width: 820px) 400px, 320px" loading="eager" fetchpriority="high" />
+  </section>
+
+  <hr class="rule" />
+  <section class="container projects">
+    <div class="projects__head">
+      <h2>What I have been building</h2>
+      <p>
+        {citations.toLocaleString('en-US')}+ citations on <a href={links.scholar} target="_blank" rel="noopener noreferrer">Google Scholar</a>
+      </p>
+    </div>
+    <ul>
+      {
+        research.map((p) => (
+          <li>
+            <h3><a href={p.url}>{p.short}</a></h3>
+            <p>{p.subtitle}</p>
+            <p class="projects__meta">{p.venue}, {p.published.slice(0, 4)}</p>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
   {slides.length > 0 && <Carousel slides={slides} label="Talks, posters and paper figures" />}
@@ -103,12 +142,11 @@ const schema = {
           ))
         }
       </ol>
-      {citations && <p class="citations">{citations.toLocaleString('en-US')} citations on <a href={links.scholar} target="_blank" rel="noopener noreferrer">Google Scholar</a></p>}
     </div>
     <div>
       <h2>From the blog</h2>
       <div class="home-posts">
-        {posts.filter((p) => p.featured).slice(0, 2).map((p) => <BlogCard post={p} excerpt={false} />)}
+        {otherPosts.slice(0, 2).map((p) => <BlogCard post={p} excerpt={false} />)}
       </div>
       <p class="more"><a class="button button--ghost" href="/blog/">All posts</a></p>
     </div>
@@ -127,11 +165,21 @@ const schema = {
   }
 
   h1 {
-    font-size: clamp(2.3rem, 4.6vw, 4rem);
-    line-height: 1.25;
-    text-align: center;
+    font-size: clamp(2.1rem, 4vw, 3.4rem);
+    line-height: 1.2;
     margin: 0;
-    padding: 0 4%;
+  }
+
+  .hero__lead {
+    max-width: 54ch;
+    margin: 24px 0 0;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 32px 0 0;
   }
 
   .hero__photo {
@@ -152,6 +200,70 @@ const schema = {
       order: -1;
       width: min(70%, 320px);
     }
+  }
+
+  .projects {
+    padding-top: 72px;
+    padding-bottom: 88px;
+  }
+
+  .projects__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 24px;
+    margin-bottom: 40px;
+  }
+
+  .projects__head h2 {
+    font-size: clamp(1.7rem, 2.8vw, 2.2rem);
+    margin: 0;
+  }
+
+  .projects__head p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted-color);
+  }
+
+  .projects ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 40px 48px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .projects li {
+    padding-top: 18px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .projects h3 {
+    font-size: 1.25rem;
+    margin: 0 0 8px;
+  }
+
+  .projects h3 a {
+    text-decoration: none;
+  }
+
+  .projects h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .projects li p {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    margin: 0 0 8px;
+  }
+
+  .projects li .projects__meta {
+    font-size: 0.8rem;
+    color: var(--muted-color);
+    margin: 0;
   }
 
   .home-split {
@@ -200,12 +312,6 @@ const schema = {
 
   .news a {
     text-decoration-color: rgba(255, 255, 255, 0.4);
-  }
-
-  .citations {
-    margin-top: 28px;
-    font-size: 0.86rem;
-    color: var(--muted-color);
   }
 
   .home-posts :global(h3) {

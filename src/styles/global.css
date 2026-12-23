@@ -4,8 +4,7 @@
    ========================================================================== */
 :root {
   color-scheme: dark;
-  --font-heading: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --font-body: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+  /* --font-heading and --font-body come from `fonts` in astro.config.mjs */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 
   --page-bg: #000;

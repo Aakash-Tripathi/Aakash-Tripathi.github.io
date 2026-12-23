@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
@@ -33,6 +33,27 @@ export default defineConfig({
   site: 'https://aakash-tripathi.github.io',
   base: '/',
   output: 'static',
+  // Downloaded at build time and served from this site.
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: 'Archivo',
+      cssVariable: '--font-heading',
+      weights: [400, 500, 600],
+      styles: ['normal'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Poppins',
+      cssVariable: '--font-body',
+      weights: [300, 400, 500, 600],
+      styles: ['normal', 'italic'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+    },
+  ],
   redirects: {
     '/publications': '/research/',
     '/selected-work': '/research/',
