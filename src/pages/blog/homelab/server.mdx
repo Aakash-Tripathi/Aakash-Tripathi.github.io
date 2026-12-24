@@ -1,9 +1,9 @@
 ---
 layout: ../../../layouts/ArticleLayout.astro
-title: "Homelab, part 1: the server, its storage, and its power"
+title: "Homelab, part 1: how to plan a small home server"
 short: "The server"
-subtitle: "A Ryzen mini-ITX server in a Jonsbo N3 with 32 TB of dual-parity storage, an NVMe cache, and a UPS behind it."
-description: "Part 1 of my homelab tour: a Jonsbo N3 mini-ITX server with a Ryzen 5 5600G running Unraid, a 32 TB dual-parity array, an NVMe cache, and UPS protection."
+subtitle: "The decisions behind one quiet box: how many machines, how to survive a dead drive, where the fast storage goes, and what happens when the power fails."
+description: "A tutorial on planning a small home server with Unraid: choosing one box, parity, mixed drives, an NVMe cache, a UPS and backups, with the reason and the cost of each choice."
 published: "2026-10-02"
 role: "Hobby project"
 tags: ["homelab", "unraid", "hardware", "storage"]
@@ -11,124 +11,155 @@ order: 1
 featured: true
 coverAlt: "Line illustration of a compact NAS case with hot-swap drive bays, network and power cables, and a speech bubble reading 2x parity and 32 TB online"
 coverCaption: |-
-  The server, a compact NAS build in a Jonsbo N3 case: two parity drives protecting 32 TB of usable storage.
+  The server, a compact NAS build in a Jonsbo N3 case with two parity drives.
 ---
 
 import Sidenote from '../../../components/article/Sidenote.astro';
 import Note from '../../../components/article/Note.astro';
 import Figure from '../../../components/article/Figure.astro';
-import Stats from '../../../components/article/Stats.astro';
 import { Image } from 'astro:assets';
+import parityImg from '../../../assets/blog/homelab/server/parity.png';
 import storageImg from '../../../assets/blog/homelab/server/storage.png';
+import writeImg from '../../../assets/blog/homelab/server/write.png';
 import powerImg from '../../../assets/blog/homelab/server/power.png';
+import backupImg from '../../../assets/blog/homelab/server/backup.png';
 
-Most of my working day is spent moving data between systems that were never designed to talk to each other. My homelab is the version of that problem I get to design myself: a single server that stores our photos, documents and media, records the cameras, and hosts whatever I am experimenting with that week.
+Most of my working day is spent moving data between systems that were never designed to talk to each other. My homelab is the version of that problem I get to design myself: one server that keeps our photos, documents and media, records the cameras, and hosts whatever I am trying out that week.
 
-This is part 1 of a two-part tour, covering the hardware, the storage layout, and the power setup. [Part 2](/blog/homelab/self-hosted/) covers the apps that run on top.
+This post walks through the choices in the order you would face them. For each one I explain what I picked, why, and what it costs. *Rewritten December 23, 2026 as a guide.*
 
 <Note title="In short" variant="info">
 
-One small mini-ITX box running Unraid: a Ryzen 5 5600G, 64 GiB of RAM, six 8 TB hard drives with two of them as parity, and a 1 TB NVMe cache. It idles at a few watts of CPU power, runs 24 Docker containers, and sits behind a UPS with more than two hours of runtime.
+Start from what you can't afford to lose, not from a parts list. That leads to one low-power box, two parity drives, a fast drive in front of the slow ones, a battery that shuts things down cleanly, and a backup that lives somewhere else.
 
 </Note>
 
-<Stats items={[
-  {value: '32 TB', label: 'usable array, dual parity'},
-  {value: '24', label: 'Docker containers running'},
-  {value: '64 GiB', label: 'DDR4 memory'},
-  {value: '~72 W', label: 'load on the UPS'}
-]} />
+## Step 1: Decide what the server is for
 
-## Why Unraid
+Write down the jobs first, because they set the hardware. Mine fell into three groups:
 
-I wanted one box that could grow a disk at a time, survive a drive failure calmly, and run containers without a separate hypervisor to maintain. Unraid fits that well.
-
-Its array is not a traditional RAID. Each data disk keeps its own ordinary filesystem, and one or two parity disks hold enough extra information to rebuild any failed disk. That has a few practical consequences:
-
-- Drives can be different models and sizes, as long as no data disk is larger than the parity disks.
-- Adding capacity means adding one disk, not rebuilding a whole pool.
-- If more drives fail than parity can cover, the surviving disks are still readable on their own.
-
-The trade-off is speed. A file lives on a single disk, so reads run at single-drive speed, and every write also updates parity. For a home media and file server that is rarely the bottleneck, and the NVMe cache covers most of the gap.
-
-<Sidenote>The server runs Unraid OS Pro, booting from a 64 GB Samsung FIT USB drive, which is how Unraid is designed to boot. The OS loads into RAM, so the flash drive is barely touched after startup.</Sidenote>
-
-## Hardware
-
-| Part | What I use |
+| Job | What it needs |
 | --- | --- |
-| Case | Jonsbo N3 |
-| CPU | AMD Ryzen 5 5600G (6 cores, 12 threads, integrated Radeon graphics) |
-| Motherboard | ASRock B550M-ITX/ac |
-| Memory | 64 GiB DDR4 (board supports up to 128 GiB) |
-| Cache | Samsung 970 EVO Plus 1 TB NVMe (btrfs) |
-| Array | 6 × 8 TB hard drives: 2 parity, 4 data |
-| Boot | Samsung FIT 64 GB USB flash drive |
-| Network | Gigabit Ethernet, configured as an active-backup bond |
-| Power | CyberPower CP1500AVRLCD3 UPS (900 W) |
+| Keep files for years | Lots of space, and protection from a failed drive |
+| Run apps all day | Memory, a few processor cores, fast storage for databases |
+| Stay on all the time | Low power, little noise, a small case |
 
-### The case
+Nothing on that list asks for a fast graphics card or a rack. If you plan to run large language models at home, your list will look different, and so should your server.
 
-The Jonsbo N3 is a compact NAS case with eight front-loading hot-swap 3.5-inch bays, a mini-ITX board, and an SFX power supply. Six of the bays hold the array, which leaves two free for the next capacity upgrade. It is about the size of an off-the-shelf four- or five-bay NAS, and much smaller than a tower with the same drive count. The usual trade-offs of a case this size apply: little room for large coolers or add-in cards, and a build that takes some patience with cable routing.
+## Step 2: One box or several?
 
-### CPU and memory
+Many homelabs separate storage from computing. I chose a single machine for both.
 
-The Ryzen 5 5600G is a common pick for this kind of build. Six cores and twelve threads are plenty for two dozen containers, and the integrated Radeon graphics mean no discrete GPU is needed just to get a display for setup. The integrated GPU can also be passed to containers for hardware video decoding and encoding.
+- **Why:** there is one system to update, one power supply to protect, and no network between the apps and their files.
+- **What it costs:** when it restarts, everything restarts. For a household, a few minutes of downtime is fine. For a business it wouldn't be.
 
-Low idle power matters more than peak performance on a machine that is on all day. On this server the CPU draws about 7 to 14 W at near-zero load and sits in the mid-40s °C.
+That decision shaped the parts:
 
-Memory use is around 37% of 64 GiB. Unused RAM is not wasted on a server: Linux uses it to cache recently read files, and it leaves headroom for databases and for trying new services.
+| Part | Choice | Reason |
+| --- | --- | --- |
+| Case | Jonsbo N3 | Eight front-loading drive bays in a small case, so a drive can be swapped without taking the server apart |
+| Processor | Ryzen 5 5600G | Six cores are plenty, and built-in graphics mean no separate card |
+| Memory | 64 GB | Containers are light, but databases and file caching use whatever is spare |
+| Storage | Six hard drives and one NVMe drive | Hard drives for space, NVMe for speed |
 
-## Storage
+The bill for a small case is patience: there is little room for big coolers or extra cards, and cable routing takes a few tries. Six of the eight bays are in use, so growing later means adding a drive and not replacing the machine.
 
-The array has six 8 TB drives: two parity disks and four data disks, for 32 TB of usable space, of which about 8.3 TB is in use.
+## Step 3: Plan for a drive to fail
 
-| Role | Drives |
-| --- | --- |
-| Parity | Seagate ST8000DM004, WD Red Plus WD80EFPX |
-| Data | Seagate ST8000DM004 ×2, WD Red Plus WD80EFPX, WD Red Plus WD80EFZZ |
-| Cache pool | Samsung 970 EVO Plus 1 TB NVMe |
+Hard drives wear out, so the useful question is what happens on the day one does. The answer most storage systems use is **parity**.
 
-<Figure caption="The storage layout: two parity drives, four data drives, and an NVMe drive that takes new writes and holds container data.">
+Parity is a sum. Take one bit from the same spot on every data drive and count the ones. If the count is odd, write a 1 to the parity drive; if it's even, write a 0. When a drive dies, the remaining bits and the parity bit tell you what the missing one had to be.
+
+<Figure caption="Parity in one line of arithmetic. The surviving drives add up to an even number, but parity says the total was odd, so the missing bit must be 1.">
+<Image src={parityImg} alt="Two rows of tiles. In the first, data bits 1, 0, 1 and 1 give a parity bit of 1. In the second, the third data bit is missing, and the label explains that because the total is odd the missing bit is 1." />
+</Figure>
+
+### Why Unraid
+
+A traditional RAID stripes each file across all the drives. That is fast, but if too many drives fail, everything is gone. Unraid keeps each file whole on one drive and adds parity on top.
+
+- **Drives can be different sizes and brands**, as long as no data drive is larger than the parity drives.
+- **You can grow one drive at a time**, with no rebuild of the whole pool.
+- **A bad day has a limit.** If more drives fail than parity covers, the surviving drives are still readable on their own.
+
+The cost is speed. A file reads at the speed of the single drive it sits on, and every write also has to update parity. Step 4 deals with that.
+
+### Why two parity drives and not one
+
+One parity drive survives one failure. The danger comes afterwards: rebuilding a large drive means reading every other drive from end to end for many hours, which is a poor time for a second drive to give up. A second parity drive covers that window, at the price of one more drive's worth of space.
+
+<Figure caption="The layout: two parity drives, four data drives, and an NVMe drive for new writes and app data.">
 <Image src={storageImg} alt="Diagram of six hard drives in a row, the first two labeled parity and the other four labeled data, with an NVMe cache drive in front" />
 </Figure>
 
-### Why dual parity
+<Sidenote>Buying drives from more than one brand helps here. Drives from the same batch can fail around the same time, and parity protects you best when failures are unrelated.</Sidenote>
 
-With single parity, the array survives one failed drive. The risk window is the rebuild: replacing an 8 TB drive means reading every other disk end to end for many hours, and a second failure during that time would lose data. Dual parity covers that case, at the cost of one more drive's worth of capacity.
+### Check the recording type before you buy
 
-<Sidenote>Mixing drive vendors has a side benefit: drives from the same batch tend to fail around the same time, and dual parity buys the most safety when failures are independent.</Sidenote>
+Some desktop hard drives use shingled recording (SMR), where tracks overlap to fit more data. They read normally but slow down during long writes. NAS drives usually use conventional recording (CMR), which holds a steady speed.
 
-### Mixing SMR and CMR drives
+I run a mix. That works because Unraid writes each file to one data drive and the parity drives, so a slow data drive doesn't hold up the others. In a striped RAID I would buy only CMR drives.
 
-The drives are not all the same kind. The Seagate ST8000DM004 is a BarraCuda, a desktop drive that uses SMR (shingled magnetic recording), where tracks overlap to increase density. SMR drives read normally but can slow down sharply during long, sustained writes. The WD Red Plus drives are NAS-rated and use CMR (conventional magnetic recording), which keeps write speed steady.
+## Step 4: Put fast storage in front of slow storage
 
-In a striped RAID, a slow drive can hold back the whole pool. Unraid's array is more forgiving: each file sits whole on one data disk instead of being striped across all of them, and a write touches only that disk and the two parity disks, so mixed drive types work fine together. Routing new writes through the cache also helps, since the array then mostly sees large, scheduled transfers.
+Parity makes writes slow, and databases write constantly. The fix is to give each kind of data the drive that suits it.
 
-### The NVMe cache
+<Figure caption="New files land on the NVMe drive first. A scheduled job called the mover shifts them to the hard drives later.">
+<Image src={writeImg} alt="Diagram of a new file going to a small NVMe cache drive, then being moved by a job labeled mover to a row of hard drives" />
+</Figure>
 
-The NVMe drive does the fast work. Appdata (each container's configuration and databases) and the Docker image live on it, so apps stay fast and everyday app activity doesn't keep the hard drives busy. New files written to cached shares land on the SSD first, and Unraid's mover, a scheduled job, later moves them to the array.
+1. **New files** land on the NVMe drive, then move to the hard drives on a schedule. Copies feel fast, and the big drives do their work in one go.
+2. **App data and databases** should stay on the NVMe drive for good.
+3. **Media and archives** live on the hard drives, where space is cheap.
 
-### Keeping an eye on it
+<Note title="A mistake worth skipping" variant="warning">
 
-A full parity check runs monthly. It reads every disk end to end and confirms that the parity still matches the data. The last one took 19 hours and 32 minutes at an average of 113.8 MB/s and found zero errors. Drive temperatures sit between 35 and 41 °C, and every disk reports healthy SMART (the drive's built-in self-monitoring) data.
-
-<Note title="RAID is not a backup" variant="warning">
-
-Parity protects against a drive dying, not against deleting the wrong folder, ransomware, or the house flooding. The things I can't replace (photos and documents) are what any backup plan has to cover first, ideally following the 3-2-1 rule: three copies, on two kinds of media, one of them offsite.
+Check what the mover does to each share. I had an app's database in a share the mover was allowed to touch. One night it moved the files to the hard drives, and the app broke. In Unraid, set a share that holds a live database to stay on the cache and never move.
 
 </Note>
 
-## Power
+There is a catch. A single cache drive is not covered by parity, so anything that sits there needs a backup, or a second NVMe drive to mirror it.
 
-The server sits behind a CyberPower CP1500AVRLCD3, connected over USB so Unraid can read the UPS status directly. With everything running, the load is about 72 W, 8% of the UPS's 900 W rating, which gives over two hours of runtime on battery.
+## Step 5: Give it a clean way to shut down
 
-A UPS on a parity array does more than ride out short outages. Losing power in the middle of a write can leave parity out of sync, which usually means a long parity check on the next boot. With the UPS reporting over USB, Unraid can shut down cleanly when the battery runs low. The AVR (automatic voltage regulation) in this model also smooths out brownouts without switching to battery.
+A power cut in the middle of a write can leave parity out of step with the data, and then the server has to check every drive again. A battery backup (UPS) avoids that.
 
-<Figure caption="The UPS carries the whole server at about 72 W, roughly 8% of its rating, which leaves more than two hours of battery runtime.">
-<Image src={powerImg} alt="Illustration of a tower UPS connected by a power cable to a compact NAS, with a speech bubble reading about 72 W and over 2 hours of runtime" />
+<Figure caption="The battery's main job is to give the server time to shut down properly.">
+<Image src={powerImg} alt="Illustration of a tower UPS connected by a power cable to a compact NAS, with a bubble showing power out leading to clean shutdown" />
 </Figure>
 
-## Next
+When choosing one:
 
-That covers the box itself. [Part 2](/blog/homelab/self-hosted/) goes through what runs on it: photos, media, cameras, documents and notes across 24 containers, and how I reach them away from home.
+- **Get a model with a USB connection.** The server needs to know it is on battery, or it can't shut itself down.
+- **Size it for the shutdown, not for the outage.** You need enough time to stop the apps and the drives. Anything more is a bonus.
+- **Test it.** Set the shutdown rule, unplug the UPS from the wall, and watch what happens.
+
+This is also why low power matters. A server that sips electricity costs less every day and lasts longer on the same battery.
+
+## Step 6: Back up, because parity isn't one
+
+Parity covers a dead drive. It does nothing about a deleted folder, ransomware or a flood, because it faithfully protects the damage too.
+
+<Figure caption="A backup counts when it is somewhere else and you can read it without the original server.">
+<Image src={backupImg} alt="Illustration of a server at home sending an encrypted copy to a locked box labeled somewhere else" />
+</Figure>
+
+The usual rule is 3-2-1: three copies, on two kinds of storage, with one off site. To keep that affordable, I sort data by whether I could get it back:
+
+| Data | Could I replace it? | Backed up off site? |
+| --- | --- | --- |
+| Photos and documents | No | Yes |
+| App settings and databases | Only with a lot of work | Yes |
+| Films and public datasets | Yes, by downloading again | No |
+
+The off-site copy is encrypted before it leaves the house, and it runs on a nightly schedule so nobody has to remember it. Keep the encryption key somewhere other than the server, and restore a few files now and then. A backup you have never restored is a guess.
+
+## Before you buy anything
+
+- What would hurt most to lose, and where will its second copy live?
+- How many drives can fail before you lose something?
+- Can you add a drive later without starting over?
+- Which data needs a fast drive, and will it stay there?
+- What happens in the first ten minutes of a power cut?
+
+If you can answer those, the parts list mostly writes itself. [Part 2](/blog/homelab/self-hosted/) covers what to run on the server and how to reach it safely from outside.

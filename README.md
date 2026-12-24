@@ -20,8 +20,9 @@ npm run build    # static site in dist/
 | `/research/` | `src/pages/research.astro` | Manuscripts, preprints, abstracts |
 | `/software/` | `src/pages/software.astro` | Packages, weights and datasets (built from blog post `links`) |
 | `/talks/` | `src/pages/talks.astro` | Talks, posters and workshops |
-| `/blog/` | `src/pages/blog/index.astro` | Featured posts, then HomeLab and Research columns |
-| `/blog/<category>/` | `src/pages/blog/<category>/*.mdx` | Posts per category (`research`, `homelab`); set `featured: true` to feature one |
+| `/blog/` | `src/pages/blog/index.astro` | Project map (`WorkMap.astro`), research posts, then homelab |
+| `/blog/homelab/` | `src/pages/blog/homelab/index.astro` | Server drawing, posts, decisions and uses (`homelab` in `cv.js`) |
+| `/blog/<category>/` | `src/pages/blog/<category>/*.mdx` | Posts per category (`research`, `homelab`) |
 | `/cv/`, `/contact/` | `src/pages/cv.astro`, `contact.astro` | Full CV and contact details |
 
 ## Where things live

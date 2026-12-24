@@ -1,12 +1,16 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
-import BlogCard from '../../components/BlogCard.astro';
 import PostRow from '../../components/PostRow.astro';
-import { getProjects, categories } from '../../lib/projects.js';
+import WorkMap from '../../components/WorkMap.astro';
+import bays from '../../assets/blog/homelab/bays.png';
+import { highlights } from '../../data/cv.js';
+import { getProjects, formatDate, categories } from '../../lib/projects.js';
+import { cover } from '../../lib/images.js';
 
-const posts = await getProjects();
-const [lead, ...moreFeatured] = posts.filter((p) => p.featured);
-const columns = categories.map((c) => ({ ...c, posts: posts.filter((p) => p.category === c.id).slice(0, 3) }));
+const research = await getProjects('research');
+const lab = await getProjects('homelab');
+const intro = (id: string) => categories.find((c) => c.id === id)?.intro;
 ---
 
 <Layout
@@ -15,116 +19,69 @@ const columns = categories.map((c) => ({ ...c, posts: posts.filter((p) => p.cate
 >
   <h1 class="sr-only">Blog</h1>
 
-  {
-    lead && (
-      <section class="container featured-section" aria-labelledby="featured-title">
-        <h2 class="col-title" id="featured-title">Featured</h2>
-        <div class="featured">
-        <div>
-          <BlogCard post={lead} lead />
-        </div>
-        {moreFeatured.length > 0 && (
-          <div>
-            <div class="stack">
-              {moreFeatured.map((p) => (
-                <PostRow post={p} stacked />
-              ))}
-            </div>
-          </div>
-        )}
-        </div>
-      </section>
-    )
-  }
+  <section class="container section" aria-labelledby="research-title">
+    <div class="head">
+      <h2 id="research-title"><a href="/blog/research/">Research</a></h2>
+    </div>
+    <WorkMap />
+
+    <div class="cards">
+      {
+        research.map((p) => (
+          <article class="card">
+            <a class="card__image" href={p.url} tabindex="-1" aria-hidden="true">
+              {cover(p.key) && <Image src={cover(p.key)} alt="" widths={[400, 800]} sizes="(min-width: 960px) 380px, (min-width: 620px) 50vw, 100vw" />}
+            </a>
+            <p class="card__meta">{formatDate(p.published)}{p.minutesRead && <> · {p.minutesRead} min read</>}</p>
+            <h3><a href={p.url}>{p.title}</a></h3>
+            {highlights[p.slug] && <p class="card__figure"><strong>{highlights[p.slug].figure}</strong> {highlights[p.slug].unit}</p>}
+          </article>
+        ))
+      }
+    </div>
+  </section>
 
   <hr class="rule" />
 
-  <section class="container columns">
-    {
-      columns.map((c) => (
-        <div>
-          <h2 class="col-title">
-            <a href={`/blog/${c.id}/`}>{c.label}</a>
-          </h2>
-          <p class="col-intro">{c.intro}</p>
-          <div class="stack">
-            {c.posts.map((p) => (
-              <PostRow post={p} showCategory={false} />
-            ))}
-          </div>
-          <a class="button button--ghost button--small more" href={`/blog/${c.id}/`}>
-            More {c.label}
-          </a>
-        </div>
-      ))
-    }
+  <section class="container section" aria-labelledby="homelab-title">
+    <div class="head">
+      <h2 id="homelab-title"><a href="/blog/homelab/">Homelab</a></h2>
+      <p>{intro('homelab')}</p>
+    </div>
+    <div class="lab">
+      <div>
+        <Image class="lab__art" src={bays} alt="Line drawing of the server: two parity drives, four data drives and two empty bays" widths={[600, 1200]} sizes="(min-width: 860px) 560px, 100vw" />
+        <p class="lab__more"><a class="button button--ghost button--small" href="/blog/homelab/">Why I built it this way</a></p>
+      </div>
+      <div class="lab__posts">{lab.map((p) => <PostRow post={p} showCategory={false} />)}</div>
+    </div>
   </section>
 </Layout>
 
 <style>
-  .featured-section {
-    padding-top: 72px;
-    padding-bottom: 80px;
-  }
+  .section { padding-top: 64px; padding-bottom: 96px; }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 72px; align-items: end; margin-bottom: 48px; }
+  .head h2 { font-size: clamp(2rem, 3.6vw, 2.8rem); margin: 0; }
+  .head p { margin: 0; font-size: 0.95rem; color: var(--text-color); }
+  h2 a, h3 a { text-decoration: none; }
+  h2 a:hover, h3 a:hover { text-decoration: underline; }
 
-  .featured-section .stack {
-    gap: 28px;
-  }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 32px; margin-top: 88px; }
+  .card__image { display: block; aspect-ratio: 16 / 10; padding: 14px; background: #fff; border-radius: var(--radius); overflow: hidden; }
+  .card__image :global(img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .card__meta { margin: 16px 0 6px; font-size: 0.85rem; color: var(--muted-color); }
+  .card h3 { font-size: 1.25rem; margin: 0 0 10px; }
+  .card__figure { margin: 0; font-size: 0.92rem; line-height: 1.6; color: var(--muted-color); }
+  .card__figure strong { font-family: var(--font-heading); font-size: 1.15rem; font-weight: 500; color: var(--heading-color); }
 
-  .featured {
-    display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    gap: 48px;
-  }
+  .lab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 72px; align-items: start; }
+  .lab__art { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+  .lab__posts { display: grid; gap: 32px; }
+  .lab__more { margin: 20px 0 0; }
 
-  .featured :global(.post-card) {
-    align-items: flex-start;
-    text-align: left;
+  @media (max-width: 960px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lab, .head { grid-template-columns: minmax(0, 1fr); }
   }
-
-  .col-title {
-    font-size: clamp(1.8rem, 3vw, 2.4rem);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    margin-bottom: 20px;
-  }
-
-  .col-title a {
-    text-decoration: none;
-  }
-
-  .col-title a:hover {
-    text-decoration: underline;
-  }
-
-  .stack {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .columns {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 48px;
-    padding-top: 72px;
-    padding-bottom: 104px;
-  }
-
-  .col-intro {
-    margin: -12px 0 24px;
-    font-size: 0.84rem;
-    color: var(--muted-color);
-  }
-
-  .more {
-    margin-top: 28px;
-  }
-
-  @media (max-width: 860px) {
-    .featured,
-    .columns {
-      grid-template-columns: 1fr;
-    }
-  }
+  @media (max-width: 620px) { .cards { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -5,7 +5,7 @@ const files = import.meta.glob('../pages/blog/*/*.mdx', { import: 'frontmatter' 
 export const categories = [
   {
     id: 'homelab',
-    label: 'HomeLab',
+    label: 'Homelab',
     intro: 'Notes from the server in my closet: the hardware, the storage, and the self-hosted apps that run our household.',
   },
   {

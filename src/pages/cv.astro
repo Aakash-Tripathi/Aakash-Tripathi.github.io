@@ -1,17 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageIntro from '../components/PageIntro.astro';
-import { profile, experience, education, teaching, talks, awards, peerReview, mentoring, memberships, skills, media } from '../data/cv.js';
+import { profile, experience, education, teaching, talks, awards, peerReview, mentoring, memberships, skills, media, contributions, publications, citationMetrics } from '../data/cv.js';
 import { isMe } from '../lib/projects.js';
 
 const sections = [
   ['experience', 'Experience'],
   ['education', 'Education'],
-  ['teaching', 'Teaching & workshops'],
+  ['software', 'Research & software'],
+  ['publications', 'Publications'],
   ['talks', 'Talks & presentations'],
-  ['honors', 'Honors & awards'],
+  ['teaching', 'Teaching & workshops'],
   ['service', 'Peer review'],
   ['mentoring', 'Mentoring'],
+  ['honors', 'Honors & awards'],
   ['memberships', 'Memberships'],
   ['skills', 'Technical skills'],
   ['media', 'Media'],
@@ -21,19 +23,18 @@ const SHOWN = 5;
 
 <Layout
   title="CV | Aakash Tripathi"
-  description="Curriculum vitae of Aakash Tripathi, PhD: research appointments at Moffitt Cancer Center, education, teaching, talks, honors, peer review, mentoring, and technical skills."
+  description="Curriculum vitae of Aakash Tripathi, PhD: research appointments at Moffitt Cancer Center, education, software, publications, talks, teaching, honors, peer review, mentoring, and technical skills."
 >
   <PageIntro title="Curriculum vitae">
-    <p>Updated September 29, 2026.</p>
+    <p>Updated December 23, 2026.</p>
     <p>{profile.summary}</p>
-    <p><a class="button" href="/Aakash_Tripathi_CV.pdf" download>Download CV (PDF)</a></p>
+    <p><a class="button" href="/Aakash_Tripathi_CV.pdf" download>Download CV (PDF, December 2026)</a></p>
   </PageIntro>
 
   <div class="container cv">
     <nav class="cv__nav" aria-label="CV sections">
       <ol>
         {sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
-        <li><a href="/research/">Publications →</a></li>
       </ol>
     </nav>
 
@@ -104,27 +105,50 @@ const SHOWN = 5;
         <p class="muted small">June - July 2022: transition between degree programs following B.S. completion and before Ph.D. enrollment.</p>
       </section>
 
-      <section id="teaching">
-        <h2>Teaching & workshops</h2>
+      <section id="software">
+        <h2>Research & software contributions</h2>
         <ul class="entries">
           {
-            teaching.map((t) => (
+            contributions.map((c) => (
               <li>
-                <p class="when">{t.date}</p>
-                <h3>{t.title}</h3>
-                <p class="where">{t.venue}</p>
-                <p>{t.role}</p>
-                {t.url && (
-                  <p>
-                    <a href={t.url} target="_blank" rel="noopener noreferrer">
-                      {t.urlLabel}
-                    </a>
-                  </p>
-                )}
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+                <p class="links">
+                  {c.links.map(([label, url]) => (
+                    <a href={url} target="_blank" rel="noopener noreferrer">{label}</a>
+                  ))}
+                </p>
               </li>
             ))
           }
         </ul>
+      </section>
+
+      <section id="publications">
+        <h2>Publications</h2>
+        <p class="muted small">{citationMetrics} Authorship order follows the publication.</p>
+        {
+          publications.map((g) => (
+            <>
+              <h3 class="group">{g.label}</h3>
+              <ol class="pubs" reversed={g.items.length > 1}>
+                {g.items.map((p) => (
+                  <li>
+                    {p.authors.split(', ').map((a, i, all) => (
+                      <>
+                        <span class:list={[{ me: isMe(a) }]}>{a}</span>
+                        {i < all.length - 1 && ', '}
+                      </>
+                    ))}
+                    . <a href={p.url} target="_blank" rel="noopener noreferrer">{p.title}</a>. <em>{p.venue}</em>
+                    {p.details && <>. {p.details}</>}
+                    {p.note && <>. {p.note}</>}.
+                  </li>
+                ))}
+              </ol>
+            </>
+          ))
+        }
       </section>
 
       <section id="talks">
@@ -158,16 +182,23 @@ const SHOWN = 5;
         </ul>
       </section>
 
-      <section id="honors">
-        <h2>Honors & awards</h2>
+      <section id="teaching">
+        <h2>Teaching & workshops</h2>
         <ul class="entries">
           {
-            awards.map((a) => (
+            teaching.map((t) => (
               <li>
-                <p class="when">{a.date}</p>
-                <h3>{a.title}</h3>
-                <p class="where">{a.venue}</p>
-                {a.detail && <p>{a.detail}</p>}
+                <p class="when">{t.date}</p>
+                <h3>{t.title}</h3>
+                <p class="where">{t.venue}</p>
+                <p>{t.role}</p>
+                {t.url && (
+                  <p>
+                    <a href={t.url} target="_blank" rel="noopener noreferrer">
+                      {t.urlLabel}
+                    </a>
+                  </p>
+                )}
               </li>
             ))
           }
@@ -177,6 +208,7 @@ const SHOWN = 5;
       <section id="service">
         <h2>Peer review</h2>
         <p class="when">Journal reviewer, {peerReview.period}</p>
+        <p>{peerReview.manuscripts} manuscripts reviewed for {peerReview.journals.length} journals.</p>
         <ul class="tag-list">
           {peerReview.journals.map((j) => <li class="tag">{j}</li>)}
         </ul>
@@ -193,6 +225,22 @@ const SHOWN = 5;
                 <p class="where">
                   {m.affiliation} · {m.period}
                 </p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="honors">
+        <h2>Honors & awards</h2>
+        <ul class="entries">
+          {
+            awards.map((a) => (
+              <li>
+                <p class="when">{a.date}</p>
+                <h3>{a.title}</h3>
+                <p class="where">{a.venue}</p>
+                {a.detail && <p>{a.detail}</p>}
               </li>
             ))
           }
@@ -400,6 +448,27 @@ const SHOWN = 5;
 
   .entries--compact > li {
     padding: 10px 0;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+
+  .cv__body .group {
+    margin: 28px 0 10px;
+  }
+
+  .pubs {
+    margin: 0;
+    padding-left: 2em;
+    font-size: 0.95rem;
+  }
+
+  .pubs li {
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
   }
 
   .skills {

@@ -5,6 +5,7 @@ import Layout from './Layout.astro';
 import StructuredData from '../components/StructuredData.astro';
 import { getProjects, formatDate, isMe, categories } from '../lib/projects.js';
 import { cover } from '../lib/images.js';
+import WorkMap from '../components/WorkMap.astro';
 
 const { frontmatter: fm, headings = [] } = Astro.props;
 const [, category, slug] = Astro.url.pathname.split('/').filter(Boolean);
@@ -17,6 +18,9 @@ const projects = await getProjects(category);
 const index = projects.findIndex((p) => p.slug === slug);
 const prev = index > 0 ? projects[index - 1] : undefined;
 const next = index >= 0 && index < projects.length - 1 ? projects[index + 1] : undefined;
+
+// Projects drawn on the map.
+const onMap = category === 'research' && ['honeybee', 'clever', 'eagle', 'minds', 'senmo', 'hetmoe'].includes(slug);
 
 const schema = {
   '@context': 'https://schema.org',
@@ -174,6 +178,15 @@ const schema = {
         }
       </div>
     </div>
+
+    {
+      onMap && (
+        <section class="article-map" aria-labelledby="map-heading">
+          <h2 id="map-heading">Where {fm.short.split(' ')[0]} fits</h2>
+          <WorkMap current={slug} />
+        </section>
+      )
+    }
 
     {
       (prev || next) && (
@@ -547,6 +560,17 @@ const schema = {
     position: absolute;
     top: 8px;
     right: 8px;
+  }
+
+  .article-map {
+    max-width: 1180px;
+    margin: 72px auto 0;
+    padding: 0 var(--gutter);
+  }
+
+  .article-map h2 {
+    font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+    margin-bottom: 32px;
   }
 
   /* Prev / next */

@@ -1,4 +1,4 @@
-// Single source of truth for the site, transcribed from the CV dated September 29, 2026.
+// Single source of truth for the site, updated from the CV dated December 22, 2026.
 
 export const profile = {
   name: 'Aakash Tripathi',
@@ -122,6 +122,14 @@ export const publications = [
     id: 'journal',
     label: 'Journal articles',
     items: [
+      {
+        authors: 'Waqas A, Tripathi A, Sivaram S, Ali F, Kuanar S, Singh Y, Ajami H, Unal O, Huo Y, Elhanashi A, Gu Q, Younis K, Savage CH, Hartsock I, Koutsoubis N, Nacer SA, Templeton JM, Schabath MB, Rasool G',
+        title: 'Foundation Models and Multimodal Learning for Medical Data with Applications in Oncology',
+        venue: 'Journal of Imaging Informatics in Medicine',
+        details: 'Published online October 13, 2026',
+        year: 2026,
+        url: doi('10.1007/s10278-026-02319-x'),
+      },
       {
         authors: 'Davis EW, Park MA, Basinski TL, Alhassan S, Gomez MF, Genilo-Delgado M, Sinnamon AJ, Hodul PJ, Karolak A, Sayegh Z, Nguyen J, Rummens B, Li J, Tripathi A, Parker NH, Pimiento JM, Rasool G, Tassielli AF, Chen D-T, Centeno BA, Jiang K, Jeong D, Permuth JB',
         title: 'CT-Derived Radiomic Signature of MUC6 Expression Improves Guideline-Based Risk Stratification in Intraductal Papillary Mucinous Neoplasms',
@@ -257,6 +265,22 @@ export const publications = [
         project: 'eagle',
       },
       {
+        authors: 'Garcia-Fernandez C, Felipe L, Shotande M, Zitu M, Tripathi A, Rasool G, El Naqa I, Rudrapatna V, Valdes G',
+        title: 'Trustworthy AI for Medicine: Continuous Hallucination Detection and Elimination with CHECK',
+        venue: 'arXiv',
+        details: '2025;2506.11129',
+        year: 2025,
+        url: 'https://arxiv.org/abs/2506.11129',
+      },
+      {
+        authors: 'Felipe L, Garcia C, El Naqa I, Shotande M, Tripathi A, Rudrapatna V, Rasool G, Bitterman D, Valdes G',
+        title: 'TheBlueScrubs-v1, a comprehensive curated medical dataset derived from the internet',
+        venue: 'arXiv',
+        details: '2025;2504.02874',
+        year: 2025,
+        url: 'https://arxiv.org/abs/2504.02874',
+      },
+      {
         authors: 'Waqas A, Tripathi A, Stewart P, Naeini M, Schabath MB, Rasool G',
         title: 'Embedding-based Multimodal Learning on Pan-Squamous Cell Carcinomas for Improved Survival Outcomes',
         venue: 'arXiv',
@@ -383,12 +407,49 @@ export const publications = [
   },
 ];
 
+// Research and software contributions, as written in the CV.
+export const contributions = [
+  {
+    title: 'HONeYBEE',
+    text: 'Led development of a framework that converts text, pathology slides, radiology, and omics into patient embeddings for classification, retrieval, clustering, and survival analysis. The journal study evaluated 11,428 TCGA patients across 33 cancer types. Served as a co-first author and corresponding author of the npj Digital Medicine publication.',
+    links: [['Code', 'https://github.com/lab-rasool/HoneyBee'], ['Dataset', 'https://huggingface.co/datasets/Lab-Rasool/TCGA'], ['Publication', doi('10.1038/s41746-025-02003-4')]],
+  },
+  {
+    title: 'MINDS',
+    text: 'Developed the Multimodal Integration of Oncology Data System for patient-centered aggregation and linkage of data from cancer repositories. The framework supports data discovery, harmonization, and assembly of datasets for oncology research. Co-first author and corresponding author of the Sensors publication.',
+    links: [['Code', 'https://github.com/lab-rasool/MINDS'], ['Publication', doi('10.3390/s24051634')]],
+  },
+  {
+    title: 'CLEVER and pathology report extraction',
+    text: 'Developed LLM workflows that extract variables from reports and retain source evidence for review. The Laboratory Investigation study evaluated consensus-based extraction using more than 6,100 TCGA pathology reports across 10 organ systems and 510 Moffitt reports, with validation by pathologists. Subsequent work includes extraction of social determinants of health and neuro-oncology biomarkers.',
+    links: [['Publication', doi('10.1016/j.labinv.2025.104272')]],
+  },
+  {
+    title: 'Survival modeling and omics representations',
+    text: 'Co-developed SeNMo for integrating omics and clinical variables for prognosis and cancer classification. Contributed to RMSurv, EAGLE, and PARADIGM research on fusion, attention, graph representations, and survival prediction. SeNMo reported a concordance index of 0.758 on the TCGA test set, with evaluation on CPTAC and Moffitt cohorts.',
+    links: [['SeNMo', doi('10.3390/ijms26157358')], ['RMSurv', doi('10.1177/11769351251376192')], ['EAGLE', 'https://arxiv.org/abs/2506.22446']],
+  },
+  {
+    title: 'HetMoE and ShiftSmooth',
+    text: 'Developed methods for transcription factor binding site prediction using a mixture of experts and for motif attribution using ShiftSmooth. Evaluated model behavior across transcription factors, sequence backgrounds, and distribution shifts. This work was published in Mathematics in July 2026.',
+    links: [['Code', 'https://github.com/lab-rasool/TFBS'], ['Publication', doi('10.3390/math14142489')]],
+  },
+  {
+    title: 'TheBlueScrubs and CHECK',
+    text: 'Contributed to research on a corpus containing more than 25 billion medical tokens and to CHECK, a framework for detecting and reducing LLM hallucinations. TheBlueScrubs-v1 includes document filtering and quality assessment for model training and evaluation. Both works have preprints, with TheBlueScrubs-v1 released through Hugging Face.',
+    links: [['Dataset', 'https://huggingface.co/datasets/TheBlueScrubs/TheBlueScrubs-v1'], ['TheBlueScrubs preprint', 'https://arxiv.org/abs/2504.02874'], ['CHECK preprint', 'https://arxiv.org/abs/2506.11129']],
+  },
+];
+
+export const citationMetrics =
+  'Google Scholar: 1,009 citations, h-index 8 (December 5, 2026). Web of Science Core Collection: 465 citations, h-index 6 (December 22, 2026).';
+
 export const talks = [
   {
     authors: 'Waqas A, Tripathi A',
     title: 'Multimodal AI for Precision Oncology: From Data Integration to CDS',
     venue: 'Stanford MedAI Group Exchange, session 155',
-    date: '2026',
+    date: 'February 23, 2026',
     note: 'Co-presenter',
     url: 'https://www.youtube.com/watch?v=OA4Ja5eFH1U',
     urlLabel: 'Watch the talk',
@@ -401,15 +462,19 @@ export const talks = [
     venue: 'Poster, Moffitt Scientific Symposium, Tampa, Florida',
     date: '2026',
     note: 'Coauthor',
+    thumb: 'talks/neuro-oncology-poster.png',
+    credit: 'Image: our related poster on the same system for USCAP 2026',
   },
   {
     authors: 'Tripathi A, Waqas A, Rasool G',
     title: 'CLeVER Multi-Agent AI Orchestration for Temporal-Aware Clinical Variable Extraction from Unstructured Medical Records',
     venue: 'Dr. Robert Gillies Machine Learning Workshop in Cancer',
     date: 'October 30, 2025',
+    thumb: 'talks/gillies-2025.png',
+    credit: 'Image: title slide',
   },
   {
-    authors: 'Tripathi A, Waqas A, Venkatesan K, Ullah E, Schabath MB, Bui MM, Rasool G',
+    authors: 'Tripathi A, Waqas A, Venkatesan K, Ullah E, Bui MM, Rasool G',
     title: 'AI-Driven Extraction of Key Clinical Data from Pathology Reports to Enhance Cancer Registries',
     venue: 'USCAP 114th Annual Meeting, Boston, Massachusetts',
     date: 'March 22-27, 2025',
@@ -427,10 +492,22 @@ export const talks = [
     credit: 'Image: the poster PDF from the GTC session page, titled "HoneyBee: Developing Multimodal AI-Ready Datasets from Public Cancer Repositories"',
   },
   {
-    authors: 'Rasool G, Tripathi A, Waqas A, Ullah E, Bui MM',
+    authors: 'Tripathi A, Rasool G',
+    title: 'HoneyBee: A Scalable, Trustworthy, and Modular Framework for Creating Multimodal Oncology Datasets and Models',
+    venue: 'Lightning talk, NAIRR Pilot Inaugural Annual Meeting, Arlington, Virginia',
+    date: 'February 19-21, 2025',
+    url: 'https://zenodo.org/records/15114989',
+    urlLabel: 'View the slides',
+    thumb: 'talks/nairr-2025.png',
+    credit: 'Image: title slide, Zenodo, CC BY-ND 4.0',
+  },
+  {
+    authors: 'Rasool G, Waqas A, Tripathi A, Ullah E, Bui MM',
     title: 'Extraction of Discrete Information from Pathology Reports Using Local and Private LLMs',
-    venue: 'Oral presentation, Digital Pathology Association, Pathology Visions',
-    date: '2024',
+    venue: 'Oral presentation, Digital Pathology Association, Pathology Visions, Orlando, Florida',
+    date: 'November 3-5, 2024',
+    url: 'https://doi.org/10.1016/j.jpi.2025.100419',
+    urlLabel: 'Read the abstract',
     thumb: 'blog/research/clever/report-example.png',
     credit: 'Image: example from the later consensus-study preprint, Tripathi et al. (2025), medRxiv, CC BY-NC-ND 4.0',
     note: 'Coauthor',
@@ -440,12 +517,16 @@ export const talks = [
     title: 'Advancing Cancer Research Through Integrated Multimodal Data Analysis: A Comprehensive Framework for Precision Oncology',
     venue: 'USF AI+X Symposium',
     date: 'September 29, 2023',
+    thumb: 'talks/aix-poster.png',
+    credit: 'Image: the poster',
   },
   {
     authors: 'Waqas A, Tripathi A, Mukund A, Stewart P, Naeini M, Rasool G',
     title: 'Pan-cancer Learning for Survival Prediction',
     venue: 'USF AI+X Symposium',
     date: 'September 29, 2023',
+    thumb: 'blog/research/senmo/results-km-risk-terciles.png',
+    credit: 'Image: survival by predicted risk, from the later SeNMo study, Waqas et al.',
   },
 ];
 
@@ -465,7 +546,7 @@ export const teaching = [
     title: 'Scalable Multimodal AI in Oncology Using HONeYBEE: From Embeddings to Clinical Impact',
     venue: 'Mayo Clinic AI Summit',
     role: 'Teaching assistant',
-    url: 'https://ai-summit.com/ai-summit/home',
+    url: 'https://assets.swoogo.com/uploads/5513172-686537dc0c5cb.pdf',
     urlLabel: 'Workshop',
     image: 'gallery/mayo-2025-honeybee-workshop.png',
     alt: 'Grid of 64 H&E tissue patches extracted by HONeYBEE',
@@ -476,29 +557,43 @@ export const teaching = [
     title: 'Building Transformer-based Natural Language Processing',
     venue: 'NVIDIA Deep Learning Institute | North America | Virtual',
     role: 'Teaching assistant for two student workshops',
-    url: 'https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+C-FX-03+V3',
+    url: 'https://www.nvidia.com/en-us/training/instructor-led-workshops/natural-language-processing/',
     urlLabel: 'Workshop',
+    thumb: 'talks/nlp-workshop.png',
+    credit: 'Illustration: how attention links the words in a sentence',
   },
   {
     date: 'February 22, 2020',
     title: 'Fundamentals of Deep Learning for Computer Vision',
     venue: 'NVIDIA-sponsored workshop | Rutgers Business School, Rutgers University | New Jersey',
     role: 'Teaching assistant',
-    url: 'https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+C-FX-01+V3',
+    url: 'https://www.nvidia.com/en-us/training/instructor-led-workshops/fundamentals-of-deep-learning/',
     urlLabel: 'Workshop',
+    thumb: 'talks/vision-workshop.png',
+    credit: 'Illustration: how a convolutional network reads an image',
   },
 ];
 
 export const peerReview = {
   period: '2025 - Present',
+  manuscripts: 44,
   journals: [
+    'Abdominal Radiology',
+    'Annals of Hematology',
+    'BMC Health Services Research',
+    'BMC Medical Informatics and Decision Making',
+    'BMC Pulmonary Medicine',
+    'Clinical Epigenetics',
+    'Communications Medicine',
+    'Diagnostic Pathology',
+    'Discover Applied Sciences',
+    'Discover Artificial Intelligence',
+    'Discover Oncology',
+    'Journal of Medical Systems',
     'Nature Communications',
     'npj Digital Medicine',
+    'npj Precision Oncology',
     'Scientific Reports',
-    'Journal of Medical Systems',
-    'BMC Medical Informatics and Decision Making',
-    'Discover Artificial Intelligence',
-    'Discover Applied Sciences',
   ],
 };
 
@@ -529,7 +624,7 @@ export const awards = [
 ];
 
 export const memberships = [
-  { name: 'IEEE Eta Kappa Nu (IEEE-HKN)', role: 'Member', period: 'April 16, 2024 - Present' },
+  { name: 'IEEE Eta Kappa Nu (IEEE-HKN)', role: 'Member', period: 'April 24, 2024 - Present' },
   { name: 'Institute of Electrical and Electronics Engineers (IEEE)', role: 'Member' },
 ];
 
@@ -544,6 +639,14 @@ export const skills = [
 ];
 
 export const media = [
+  {
+    outlet: 'npj Digital Medicine',
+    title: 'Foundation model embeddings for multimodal oncology data integration',
+    byline: 'Menon TP, Mahajan A, Powell D.',
+    date: 'January 10, 2026',
+    detail: 'News & Views article about HONeYBEE. 2026;9:131.',
+    url: 'https://doi.org/10.1038/s41746-025-02312-8',
+  },
   {
     outlet: 'The Pathologist',
     title: 'AI Tackles Pathology Report Complexity',
@@ -573,12 +676,15 @@ export const gallery = [
 
 // Dated highlights for the home page, newest first.
 export const news = [
+  { date: '2026-10-13', text: 'Review of foundation models and multimodal learning for medical data published in the Journal of Imaging Informatics in Medicine.', href: 'https://doi.org/10.1007/s10278-026-02319-x' },
   { date: '2026-09-27', text: 'Started as Generative and Multimodal AI Research Scientist, Precision Oncology, at Moffitt Cancer Center.' },
   { date: '2026-07', text: 'HetMoE and ShiftSmooth for transcription factor binding site prediction published in Mathematics.', href: '/blog/research/hetmoe/' },
   { date: '2026-06-12', text: 'Speaker and co-presenter, Learning Lab LL4022 at the SIIM Annual Meeting in Pittsburgh: running local LLMs behind institutional firewalls.', href: '/talks/#teaching' },
   { date: '2026-04-17', text: 'Two abstracts at the AACR Annual Meeting 2026 in San Diego: real-world multimodal AI and multi-agent extraction of social determinants of health.', href: '/research/#abstracts' },
   { date: '2026-04-08', text: 'The Pathologist covered our pathology report extraction study.', href: 'https://www.thepathologist.com/issues/2026/articles/april/ai-tackles-pathology-report-complexity/' },
   { date: '2026-03-21', text: 'USCAP 2026 abstract on a multi-agent system for neuro-oncology biomarker extraction (San Antonio).', href: 'https://doi.org/10.1016/j.labinv.2025.104806' },
+  { date: '2026-02-23', text: 'Co-presented our multimodal AI work at Stanford MedAI Group Exchange, session 155.', href: 'https://www.youtube.com/watch?v=OA4Ja5eFH1U' },
+  { date: '2026-01-10', text: 'npj Digital Medicine ran a News & Views article about HONeYBEE.', href: 'https://doi.org/10.1038/s41746-025-02312-8' },
   { date: '2025-12-16', text: 'Consensus-based LLM extraction from surgical pathology reports published online in Laboratory Investigation.', href: '/blog/research/clever/' },
   { date: '2025-10-30', text: 'Presented CLEVER multi-agent clinical variable extraction at the Dr. Robert Gillies Machine Learning Workshop in Cancer.' },
   { date: '2025-09', text: 'Joined the Department of Machine Learning at Moffitt Cancer Center as Machine Learning Engineer I.' },
@@ -586,3 +692,35 @@ export const news = [
   { date: '2025-07-08', text: 'Teaching assistant for the HONeYBEE workshop at the Mayo Clinic AI Summit.' },
   { date: '2025-03-20', text: 'Poster P74176 at NVIDIA GTC 2025 on AI-driven multimodal data integration.' },
 ];
+
+// One line per project for the blog cards: the figure that best describes the study, from the paper.
+export const highlights = {
+  honeybee: { figure: '11,428', unit: 'patients across 33 cancer types' },
+  clever: { figure: '6,100+', unit: 'pathology reports, plus 510 from Moffitt' },
+  eagle: { figure: '911', unit: 'patients in three cancer cohorts' },
+  minds: { figure: '41,499', unit: 'open-access cancer cases linked' },
+  senmo: { figure: '0.758', unit: 'C-index on held-out TCGA patients' },
+  hetmoe: { figure: '0.821', unit: 'mean AUC on unseen factors with known motifs' },
+};
+
+// The choices behind the home server, for /blog/homelab/.
+export const homelab = {
+  decisions: [
+    { choice: 'One server for everything', why: 'One system to update and one power supply to protect.', cost: 'When it restarts, everything restarts.', href: '/blog/homelab/server/#step-2-one-box-or-several' },
+    { choice: 'Unraid with two parity drives', why: 'Two drives can fail, and I can add space one drive at a time.', cost: 'Slower writes, and two drives that hold no files.', href: '/blog/homelab/server/#step-3-plan-for-a-drive-to-fail' },
+    { choice: 'A fast drive in front', why: 'Databases stay quick, and the hard drives work in batches.', cost: 'One more place to back up.', href: '/blog/homelab/server/#step-4-put-fast-storage-in-front-of-slow-storage' },
+    { choice: 'Containers with data kept apart', why: 'An app can be updated or removed without touching its files.', cost: 'Some planning before each install.', href: '/blog/homelab/self-hosted/#step-2-put-each-app-in-a-container' },
+    { choice: 'A private network, no open ports', why: 'No login page for strangers to find.', cost: 'Every device needs the Tailscale app.', href: '/blog/homelab/self-hosted/#step-4-reach-it-from-outside-privately' },
+    { choice: 'Encrypted backup off site', why: 'Parity can\'t undo a deleted folder or a flood.', cost: 'Only what I can\'t replace is worth the space.', href: '/blog/homelab/server/#step-6-back-up-because-parity-isnt-one' },
+  ],
+  uses: [
+    { name: 'Photos', apps: 'Immich' },
+    { name: 'Cameras and smart home', apps: 'Frigate, Home Assistant' },
+    { name: 'Documents', apps: 'Paperless-ngx, Stirling PDF, ONLYOFFICE' },
+    { name: 'Films, music and books', apps: 'Jellyfin, Grimmory' },
+    { name: 'Notes and saved pages', apps: 'Obsidian LiveSync, Karakeep' },
+    { name: 'Kitchen', apps: 'KitchenOwl' },
+    { name: 'Medical imaging sandbox', apps: 'Orthanc' },
+    { name: 'Upkeep', apps: 'Homepage, Uptime Kuma, Scrutiny, Backrest' },
+  ],
+};

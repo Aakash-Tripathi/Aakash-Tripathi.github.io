@@ -1,5 +1,76 @@
 ---
-import CategoryPage from '../../../components/CategoryPage.astro';
+import { Image } from 'astro:assets';
+import Layout from '../../../layouts/Layout.astro';
+import PostRow from '../../../components/PostRow.astro';
+import bays from '../../../assets/blog/homelab/bays.png';
+import { homelab } from '../../../data/cv.js';
+import { getProjects } from '../../../lib/projects.js';
+
+const posts = await getProjects('homelab');
 ---
 
-<CategoryPage id="homelab" />
+<Layout
+  title="Homelab | Aakash Tripathi"
+  description="Aakash Tripathi's homelab, explained: the decisions behind a small Unraid server, why each was made, what it costs, and step-by-step guides to building one."
+>
+  <section class="container top">
+    <div>
+      <h1>One small box for the whole house</h1>
+      <p>
+        My homelab is a single server that keeps our photos, documents, media, cameras and smart home in the house. These pages
+        explain how it is put together and, more usefully, why, so you can make your own choices.
+      </p>
+    </div>
+    <Image class="art" src={bays} alt="Line drawing of the server: two parity drives, four data drives and two empty bays" widths={[600, 1200, 1600]} sizes="(min-width: 860px) 620px, 100vw" loading="eager" />
+  </section>
+
+  <section class="container posts" aria-labelledby="posts-title">
+    <h2 id="posts-title">Build your own</h2>
+    <div>{posts.map((p) => <PostRow post={p} showCategory={false} />)}</div>
+  </section>
+
+  <section class="container decisions" aria-labelledby="decisions-title">
+    <h2 id="decisions-title">Six decisions and what they cost</h2>
+    <ul>
+      {
+        homelab.decisions.map((d) => (
+          <li>
+            <h3><a href={d.href}>{d.choice}</a></h3>
+            <p><span>Why</span>{d.why}</p>
+            <p><span>The cost</span>{d.cost}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="container uses" aria-labelledby="uses-title">
+    <h2 id="uses-title">What it does for us</h2>
+    <dl>
+      {homelab.uses.map((u) => <div><dt>{u.name}</dt><dd>{u.apps}</dd></div>)}
+    </dl>
+  </section>
+</Layout>
+
+<style>
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px 72px; align-items: center; padding-top: 56px; padding-bottom: 72px; }
+  .art { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+  h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); line-height: 1.15; margin-bottom: 20px; }
+  h2 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); margin-bottom: 24px; }
+  .posts > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
+  .decisions { padding-top: 88px; }
+  .decisions ul { list-style: none; margin: 0; padding: 0; }
+  .decisions li { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 40px; padding: 22px 0; border-top: 1px solid var(--border-color); }
+  .decisions h3 { font-size: 1.2rem; line-height: 1.4; margin: 0; }
+  .decisions p { margin: 0; }
+  .decisions span { display: block; font-size: 0.88rem; color: #7fb3af; }
+  .decisions p + p span { color: #de8063; }
+  .uses { padding-top: 80px; padding-bottom: 96px; }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin: 0; }
+  dl div { padding: 14px 0; border-top: 1px solid var(--border-color); }
+  dt { color: var(--heading-color); }
+  dd { margin: 0; color: var(--muted-color); font-size: 0.95rem; }
+  @media (max-width: 860px) {
+    .top, .posts > div, .decisions li, dl { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
